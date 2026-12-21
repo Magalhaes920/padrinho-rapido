@@ -207,7 +207,10 @@
             '<p class="err" id="otherErr" role="alert"></p></div></fieldset>' +
         '<fieldset class="fs"><legend><span class="num">2</span>' + esc(t("stepName")) + '</legend>' +
           '<div class="field"><label for="sponsorName">' + esc(t("yourName").split(" (")[0]) + ' <span class="muted">(' + esc(t("yourNameHint")) + ')</span></label>' +
-          '<input type="text" id="sponsorName" maxlength="40" autocomplete="name"></div></fieldset>' +
+          '<input type="text" id="sponsorName" maxlength="40" autocomplete="name"></div>' +
+          '<div class="field"><label for="sponsorEmail">' + esc(t("emailLabel")) + ' <span class="muted">(' + esc(t("yourNameHint")) + ')</span></label>' +
+          '<input type="email" id="sponsorEmail" maxlength="254" autocomplete="email" inputmode="email" aria-describedby="sponsorEmailH sponsorEmailErr">' +
+          '<p class="hint" id="sponsorEmailH">' + esc(t("emailHint")) + '</p><p class="err" id="sponsorEmailErr" role="alert"></p></div></fieldset>' +
         '<fieldset class="fs"><legend><span class="num">3</span>' + esc(t("stepConfirm")) + '</legend>' +
           '<div class="sim">' + icon("shield", 18) + '<span>' + esc(t("simNote")) + '</span></div>' +
           '<div class="ts" id="tsSponsor" aria-label="' + esc(t("tsLabel")) + '"></div>' +
@@ -241,20 +244,29 @@
     upd();
     var ts = PR.mountTurnstile(document.getElementById("tsSponsor"), "apadrinhar");
     var sendErr = document.getElementById("sendErr");
+    var emailEl = document.getElementById("sponsorEmail"), emailErr = document.getElementById("sponsorEmailErr");
+    function emailVal() { return emailEl.value.trim().toLowerCase(); }
+    function emailOk() { var v = emailVal(); return !v || (v.length <= 254 && /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v)); }
+    emailEl.addEventListener("input", function () { emailErr.textContent = ""; emailEl.removeAttribute("aria-invalid"); });
+    emailEl.addEventListener("blur", function () { if (!emailOk()) { emailErr.textContent = t("emailError"); emailEl.setAttribute("aria-invalid", "true"); } });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var amt = amount();
       if (!(amt >= 1 && amt <= 500)) { err.textContent = t("amountError"); other.setAttribute("aria-invalid", "true"); other.focus(); return; }
+      if (!emailOk()) { emailErr.textContent = t("emailError"); emailEl.setAttribute("aria-invalid", "true"); emailEl.focus(); return; }
+      var email = emailVal();
       var a = find(id), btn = document.getElementById("confirmBtn");
       if (btn.disabled) return;
       btn.disabled = true; btn.textContent = t("saving"); sendErr.textContent = "";
       ts.get().then(function (token) {
         if (!token) { var w = new Error(t("tsWait")); w.status = 403; throw w; }
         return PR.createSponsorship({ animalId: id, abrigoId: a.shelter, animalNome: a.form.Name, amount: amt,
-          name: document.getElementById("sponsorName").value.trim().slice(0, 40) }, token);
+          name: document.getElementById("sponsorName").value.trim().slice(0, 40), email: email, lang: PR.getLang() }, token);
       })
         .then(function (r) {
           receiptCache[r.id] = r;
+          PR.remember(r);
+          if (email) emailNotes[r.id] = { status: r.email, email: email };
           return PR.loadSponsorships().then(function () { location.hash = "#/recibo/" + r.id; });
         })
         .catch(function (e) {
@@ -265,7 +277,13 @@
   }
 
   // Receipts come from the database: from the last list read, or asked for one by one.
-  var receiptCache = {}, receiptAsked = {};
+  var receiptCache = {}, receiptAsked = {}, emailNotes = {};
+  function emailNote(rid) {
+    var n = emailNotes[rid]; if (!n) return "";
+    var key = { enviado: "emailSent", nao_verificado: "emailNotVerified", limite: "emailLimit" }[n.status] || "emailFailed";
+    return '<div class="' + (n.status === "enviado" ? "success" : "sim") + '" role="status">' + icon(n.status === "enviado" ? "mail" : "bell", 18) +
+      '<span>' + esc(t(key, { email: n.email })) + '</span></div>';
+  }
   function pageReceipt(rid) {
     var r = receiptCache[rid] || PR.sponsorships().filter(function (s) { return s.id === rid; })[0];
     if (!r) {
@@ -283,7 +301,7 @@
       (r.name ? '<dt>' + esc(t("yourName").split(" (")[0]) + '</dt><dd>' + esc(r.name) + '</dd>' : '') +
       '<dt>' + esc(t("amount")) + '</dt><dd>' + PR.money(r.amount) + ' ' + esc(t("perMonth")) + '</dd>' +
       '<dt>' + esc(t("fShelter")) + '</dt><dd>' + esc(shelterName(r.abrigoId || a.shelter)) + '</dd>' +
-      '<dt>' + esc(t("date")) + '</dt><dd>' + esc(d) + '</dd></dl>' +
+      '<dt>' + esc(t("date")) + '</dt><dd>' + esc(d) + '</dd></dl>' + emailNote(rid) +
       (r.movedFrom ? '<div class="sim">' + icon("bell", 18) + '<span>' + esc(t("movedNotice", { from: r.movedFrom, to: n })) + '</span></div>' : '') +
       '<h2>' + esc(t("nextTitle")) + '</h2><ul class="money next">' +
         '<li>' + icon("home", 22) + '<span>' + esc(t("next1")) + '</span></li>' +
@@ -291,7 +309,58 @@
         '<li>' + icon("heart", 22) + '<span>' + esc(t("next3", { name: n })) + '</span></li></ul>' +
       '<div class="sim">' + icon("shield", 18) + '<span>' + esc(t("simNote")) + '</span></div>' +
       '<div class="hero-actions center"><a class="btn btn-primary" href="#/animais">' + esc(t("backList")) + '</a>' +
+      '<a class="btn btn-ghost" href="#/meus">' + icon("list", 18) + esc(t("seeMine")) + '</a>' +
       '<a class="btn btn-ghost" href="#/abrigo/' + (r.abrigoId || a.shelter) + '">' + esc(t("seeShelter")) + '</a></div></section>';
+  }
+
+  // ---------- My sponsorships: receipts kept in this browser, and the private link sent by email ----------
+  function histTable(list) {
+    var fmt = function (iso) { return new Date(iso).toLocaleDateString(PR.getLang() === "pt" ? "pt-PT" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+    var total = list.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+    return '<p class="count">' + esc(t("mineHistTotal", { n: list.length, amt: PR.money(total) })) + '</p>' +
+      '<div class="panel table-wrap"><table class="table"><thead><tr><th scope="col">' + esc(t("receiptNo")) + '</th><th scope="col">' + esc(t("tableAnimal")) +
+      '</th><th scope="col">' + esc(t("fShelter")) + '</th><th scope="col">' + esc(t("amount")) + '</th><th scope="col">' + esc(t("date")) + '</th></tr></thead><tbody>' +
+      list.map(function (r) {
+        return '<tr><td><a href="#/recibo/' + esc(r.id) + '">' + esc(r.id) + '</a></td><td>' + esc(r.animalNome) +
+          (r.movedFrom ? '<br><span class="muted small">' + esc(t("movedFromShort", { from: r.movedFrom })) + '</span>' : '') + '</td>' +
+          '<td>' + esc(shelterName(r.abrigoId)) + '</td><td>' + PR.money(r.amount) + ' ' + esc(t("perMonth")) + '</td><td>' + esc(fmt(r.at)) + '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+  var mineFresh = false;
+  function pageMine() {
+    var list = PR.mine();
+    if (!mineFresh && list.length) {
+      // Fresh copy from the database (a pet may have been adopted and the sponsorship moved).
+      mineFresh = true;
+      PR.getReceipts(list.map(function (r) { return r.id; })).then(function (rows) {
+        rows.forEach(function (r) { PR.remember(r); });
+        if (location.hash === "#/meus") render();
+      }).catch(function (e) { console.error(e); });
+    }
+    return '<section><div class="page-head"><div><h1>' + esc(t("mineHistTitle")) + '</h1><p class="lead">' + esc(t("mineHistIntro")) + '</p></div></div>' +
+      (list.length ? histTable(list) + '<p class="note">' + esc(t("mineHistLocal")) + '</p>' :
+        '<div class="empty panel"><p>' + esc(t("mineHistNone")) + '</p><a class="btn btn-cta" href="#/animais">' + esc(t("heroCta")) + '</a></div>') +
+      '<div class="sim">' + icon("mail", 18) + '<span>' + esc(t("mineHistOther")) + '</span></div></section>';
+  }
+  var histCache = {};
+  function pageHistory(key) {
+    var h = histCache[key];
+    if (!h) {
+      histCache[key] = { loading: true };
+      PR.getHistory(key).then(function (itens) {
+        itens.forEach(function (r) { PR.remember(r); });
+        histCache[key] = { itens: itens };
+      }).catch(function (e) { histCache[key] = { bad: e.status === 400, err: true }; })
+        .then(function () { if (location.hash === "#/historico/" + key) render(); });
+      return '<section class="panel center"><p>' + esc(t("loading")) + '</p></section>';
+    }
+    if (h.loading) return '<section class="panel center"><p>' + esc(t("loading")) + '</p></section>';
+    var body = h.err ? '<div class="empty panel"><p>' + esc(t(h.bad ? "histBad" : "histError")) + '</p></div>' :
+      !h.itens.length ? '<div class="empty panel"><p>' + esc(t("histNone")) + '</p></div>' :
+      histTable(h.itens) + '<div class="success" role="status">' + icon("check", 20) + '<span>' + esc(t("histSaved")) + '</span></div>';
+    return '<section><div class="page-head"><div><h1>' + esc(t("histTitle")) + '</h1><p class="lead">' + esc(t("histIntro")) + '</p></div></div>' + body +
+      '<p class="lead-actions"><a class="btn btn-primary" href="#/animais">' + esc(t("backList")) + '</a>' +
+      '<a class="text-link" href="#/meus">' + esc(t("footMine")) + icon("arrow", 16) + '</a></p></section>';
   }
 
   // ---------- Shelter: add a pet first (numbered groups + live preview), then their list ----------
@@ -531,13 +600,14 @@
     document.getElementById("langBtn").textContent = t("lang");
     document.getElementById("skipLink").textContent = t("skip");
     document.getElementById("navSponsor").textContent = t("navSponsor");
+    var fm = document.getElementById("footMine"); if (fm) fm.textContent = t("footMine");
     var active = { animais: "navAnimals", animal: "navAnimals", apadrinhar: "navAnimals", abrigo: "navShelter", widget: "navShelter", sobre: "navAbout" }[page];
     ["navAnimals", "navShelter", "navAbout"].forEach(function (k) {
       var el = document.querySelector('[data-nav="' + k + '"]'); el.textContent = t(k);
       el.classList.toggle("active", k === active);
       if (k === active) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
     });
-    var titles = { "": "", animais: t("listTitle"), abrigo: t("shelterTitle"), widget: t("widgetTitle"), sobre: t("aboutTitle") };
+    var titles = { "": "", animais: t("listTitle"), abrigo: t("shelterTitle"), widget: t("widgetTitle"), sobre: t("aboutTitle"), meus: t("mineHistTitle"), historico: t("histTitle") };
     document.title = (titles[page] ? titles[page] + " · " : "") + "Padrinho Rápido";
   }
   function render() {
@@ -553,6 +623,8 @@
       case "abrigo": html = pageShelter(arg); bind = function () { bindShelter(arg); }; break;
       case "widget": html = pageWidget(); bind = bindWidget; break;
       case "sobre": html = pageAbout(); break;
+      case "meus": html = pageMine(); break;
+      case "historico": html = pageHistory(arg); break;
       default: html = notFound();
     }
     view.innerHTML = html;
@@ -569,6 +641,7 @@
   window.addEventListener("hashchange", function () {
     var p = (location.hash || "#/").split("/")[1] || "";
     if (p !== "abrigo") { lastAdded = null; lastAdopt = null; }
+    if (p !== "meus") mineFresh = false;
     // Fresh counts and balances from the database before each page.
     PR.loadSponsorships().then(function () {
       render();

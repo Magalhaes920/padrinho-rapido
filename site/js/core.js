@@ -144,6 +144,21 @@
       tableAction: "Perfil",
       widgetSteps: "Escolhe o abrigo e a língua, copia o código e cola-o no teu site.",
       notFound: "Página não encontrada.", lang: "EN",
+      footMine: "Os meus apadrinhamentos",
+      emailLabel: "E-mail", emailHint: "Opcional. Para receberes uma ligação privada com o teu histórico, que abre em qualquer telemóvel ou computador. Não guardamos o teu e-mail.",
+      emailError: "Este e-mail não parece válido.",
+      mineHistTitle: "Os meus apadrinhamentos", mineHistIntro: "Sem conta e sem palavra-passe: este browser guarda os recibos dos apadrinhamentos que fizeste aqui.",
+      mineHistNone: "Ainda não fizeste nenhum apadrinhamento neste browser.", mineHistOther: "Apadrinhaste noutro telemóvel ou computador? Abre a ligação privada que enviámos para o teu e-mail.",
+      mineHistLocal: "Guardado só neste browser. Se limpares os dados do browser, a lista desaparece, mas os recibos continuam guardados.",
+      mineHistTotal: "{n} apadrinhamento(s), {amt} por mês no total",
+      histTitle: "O teu histórico", histIntro: "Esta ligação privada mostra os apadrinhamentos feitos com o teu e-mail. Não a partilhes.",
+      histNone: "Não há apadrinhamentos para esta ligação.", histBad: "Esta ligação não é válida. Confirma que copiaste o endereço inteiro do e-mail.",
+      histSaved: "Também ficaram guardados neste browser, em Os meus apadrinhamentos.", histError: "Não foi possível ler o histórico agora. Tenta outra vez daqui a pouco.",
+      emailSent: "Enviámos para {email} a ligação privada do teu histórico.",
+      emailNotVerified: "Não conseguimos enviar o e-mail para {email}: neste protótipo, o serviço de e-mail só envia para endereços confirmados. O recibo ficou guardado neste browser, em Os meus apadrinhamentos.",
+      emailLimit: "Já enviámos vários e-mails para {email} hoje, por isso não enviámos outro. Usa a ligação que já recebeste: ela mostra também este apadrinhamento.",
+      emailFailed: "Não conseguimos enviar o e-mail para {email}. O recibo ficou guardado neste browser, em Os meus apadrinhamentos.",
+      seeMine: "Ver os meus apadrinhamentos",
       colors: { 1: "Preto", 2: "Castanho", 3: "Dourado", 4: "Amarelo", 5: "Creme", 6: "Cinzento", 7: "Branco" },
       breeds: { 307: "Rafeiro (sem raça definida)", 179: "Caniche", 266: "Doméstico de pêlo curto", 265: "Doméstico de pêlo médio", 264: "Doméstico de pêlo comprido", 299: "Tigrado" }
     },
@@ -287,6 +302,21 @@
       tableAction: "Profile",
       widgetSteps: "Pick the shelter and language, copy the code and paste it into your website.",
       notFound: "Page not found.", lang: "PT",
+      footMine: "My sponsorships",
+      emailLabel: "Email", emailHint: "Optional. To get a private link to your history, which opens on any phone or computer. We do not store your email.",
+      emailError: "This email does not look valid.",
+      mineHistTitle: "My sponsorships", mineHistIntro: "No account and no password: this browser keeps the receipts of the sponsorships you made here.",
+      mineHistNone: "You have not sponsored anyone in this browser yet.", mineHistOther: "Sponsored on another phone or computer? Open the private link we sent to your email.",
+      mineHistLocal: "Saved in this browser only. If you clear the browser data, the list goes away, but the receipts stay saved.",
+      mineHistTotal: "{n} sponsorship(s), {amt} a month in total",
+      histTitle: "Your history", histIntro: "This private link shows the sponsorships made with your email. Do not share it.",
+      histNone: "There are no sponsorships for this link.", histBad: "This link is not valid. Check that you copied the whole address from the email.",
+      histSaved: "They were also saved in this browser, under My sponsorships.", histError: "The history could not be read right now. Try again in a moment.",
+      emailSent: "We sent the private link to your history to {email}.",
+      emailNotVerified: "We could not send the email to {email}: in this prototype, the email service only sends to confirmed addresses. The receipt was saved in this browser, under My sponsorships.",
+      emailLimit: "We already sent several emails to {email} today, so we did not send another. Use the link you already got: it also shows this sponsorship.",
+      emailFailed: "We could not send the email to {email}. The receipt was saved in this browser, under My sponsorships.",
+      seeMine: "See my sponsorships",
       colors: { 1: "Black", 2: "Brown", 3: "Golden", 4: "Yellow", 5: "Cream", 6: "Grey", 7: "White" },
       breeds: { 307: "Mixed breed", 179: "Poodle", 266: "Domestic short hair", 265: "Domestic medium hair", 264: "Domestic long hair", 299: "Tabby" }
     }
@@ -461,7 +491,8 @@
     syringe: '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
     stetho: '<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>',
     code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
-    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'
   };
   function icon(name, size) {
     return '<svg class="ic" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || "") + '</svg>';
@@ -564,6 +595,27 @@
   }
   function isAdopted(animalId) { return SP.adoptados.indexOf(animalId) >= 0; }
   function adopt(body, token) { return post("api/adopcoes", body, token); }
+  // History without an account: receipts kept in this browser, plus a private link sent by email.
+  var MINE_KEY = "pr_recibos";
+  function mine() { var l = load(MINE_KEY, []); return Array.isArray(l) ? l : []; }
+  function remember(r) {
+    if (!r || !r.id) return;
+    var l = mine().filter(function (x) { return x && x.id !== r.id; });
+    l.unshift({ id: r.id, animalId: r.animalId, abrigoId: r.abrigoId, animalNome: r.animalNome, amount: r.amount, name: r.name || "", at: r.at,
+      movedFrom: r.movedFrom || null, movedAt: r.movedAt || null });
+    l.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    save(MINE_KEY, l.slice(0, 100));
+  }
+  function getReceipts(ids) {
+    if (!ids.length) return Promise.resolve([]);
+    return fetch(BASE_URL + "api/recibos?ids=" + encodeURIComponent(ids.slice(0, 100).join(",")), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { return d.itens || []; });
+  }
+  function getHistory(key) {
+    return fetch(BASE_URL + "api/historico", { cache: "no-store", headers: { "x-chave": key } })
+      .then(function (r) { if (r.status === 400) { var e = new Error("bad"); e.status = 400; throw e; } if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { return d.itens || []; });
+  }
   function getSponsorship(id) {
     return fetch(BASE_URL + "api/apadrinhamentos/" + encodeURIComponent(id), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -576,7 +628,8 @@
     breedText: breedText, colorText: colorText, money: money, portrait: portrait, photoCredit: photoCredit, LOGO: LOGO, icon: icon,
     loadData: loadData, resetCache: resetCache, loadModel: loadModel, sponsorships: sponsorships, sponsorCount: sponsorCount,
     loadSponsorships: loadSponsorships, sponsorsOk: sponsorsOk, shelterTotals: shelterTotals,
-    createSponsorship: createSponsorship, getSponsorship: getSponsorship, isAdopted: isAdopted, adopt: adopt, mountTurnstile: mountTurnstile,
+    createSponsorship: createSponsorship, getSponsorship: getSponsorship,
+    mine: mine, remember: remember, getReceipts: getReceipts, getHistory: getHistory, isAdopted: isAdopted, adopt: adopt, mountTurnstile: mountTurnstile,
     BASE_URL: BASE_URL
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
