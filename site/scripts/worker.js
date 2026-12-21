@@ -4,6 +4,8 @@
 //              Semana 7: limite de pedidos por IP (bindings LIMITE_API e LIMITE_ESCRITA),
 //              Turnstile em todos os POST (secret TURNSTILE_SECRET) e regra contra testes de cartões
 //              (tabela tentativas, IP guardado só como hash com o secret IP_SAL).
+//              Aviso por e-mail a cada apadrinhamento novo (binding AVISO, Cloudflare Email Service),
+//              enviado depois de gravar: um erro no envio não impede o apadrinhamento.
 // resto     -> ficheiros estáticos (binding ASSETS)
 const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 function json(data, status = 200) { return new Response(JSON.stringify(data), { status, headers: JSON_H }); }
@@ -90,7 +92,33 @@ const FICHEIROS = ['index.html', 'widget.html', 'favicon.svg', 'model.js', 'READ
 
 const COLUNAS = 'id, animal_id AS animalId, abrigo_id AS abrigoId, animal_nome AS animalNome, valor AS amount, nome AS name, criado_em AS at, movido_de AS movedFrom, movido_em AS movedAt';
 
-async function api(req, env, path) {
+// Aviso por e-mail ao abrigo (na demo, um endereço do autor a fazer de abrigo). O destino fica fixo no binding.
+async function enviaAviso(env, req, reg) {
+  if (!env.AVISO) return;
+  const base = new URL(req.url).origin;
+  let abrigo = reg.abrigoId;
+  try {
+    const lista = await env.ASSETS.fetch(new Request(base + '/data/abrigos.json')).then((r) => r.json());
+    const s = lista.find((x) => x.id === reg.abrigoId);
+    if (s) abrigo = s.name + ' (' + s.city + ')';
+  } catch (e) { /* fica o id */ }
+  const data = new Date(reg.at).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+  const linhas = [
+    'Novo apadrinhamento no Padrinho Rápido.', '',
+    'Animal: ' + reg.animalNome, 'Abrigo: ' + abrigo, 'Valor: $' + reg.amount + ' por mês',
+    'Nome no recibo: ' + (reg.name || '(anónimo)'), 'Recibo: ' + reg.id, 'Data: ' + data, '',
+    'Pagamento simulado: este é um protótipo de demonstração e nenhum dinheiro foi cobrado.',
+    'Recibo: ' + base + '/#/recibo/' + reg.id,
+  ].join('\n');
+  await env.AVISO.send({
+    from: { email: 'avisos@avisos.magalhaesraul.online', name: 'Padrinho Rápido' },
+    to: env.AVISO_PARA,
+    subject: 'Novo apadrinhamento: ' + reg.animalNome + ' ($' + reg.amount + '/mês) ' + reg.id,
+    text: linhas,
+  });
+}
+
+async function api(req, env, path, ctx) {
   if (path === '/api/apadrinhamentos') {
     if (req.method === 'GET') {
       const [itens, porAbrigo, porAnimal, adoptados] = await env.DB.batch([
@@ -133,6 +161,8 @@ async function api(req, env, path) {
       const reg = { id: novoId(), animalId, abrigoId, animalNome, amount: valor, name: limpa(d.name, 40), at: new Date().toISOString() };
       await env.DB.prepare('INSERT INTO apadrinhamentos (id, animal_id, abrigo_id, animal_nome, valor, nome, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)')
         .bind(reg.id, reg.animalId, reg.abrigoId, reg.animalNome, reg.amount, reg.name, reg.at).run();
+      const envio = enviaAviso(env, req, reg).catch((e) => console.error('aviso por e-mail falhou', e && e.message));
+      if (ctx) ctx.waitUntil(envio);
       return json(reg, 201);
     }
     return erro('Método não permitido.', 405);
@@ -173,7 +203,7 @@ async function api(req, env, path) {
   return erro('Não encontrado.', 404);
 }
 
-export default { async fetch(req, env) {
+export default { async fetch(req, env, ctx) {
   const u = new URL(req.url);
   if (u.pathname.startsWith('/api/')) {
     try {
@@ -188,7 +218,7 @@ export default { async fetch(req, env) {
           if (falha) return erro(falha, 403);
         }
       }
-      return await api(req, env, u.pathname);
+      return await api(req, env, u.pathname, ctx);
     }
     catch (e) { console.error(e); return erro('Erro no servidor.', 500); }
   }

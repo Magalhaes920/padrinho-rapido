@@ -28,6 +28,10 @@ Todos simulados: não se pede cartão nem se cobra nada. Os apadrinhamentos fica
 `GET /api/apadrinhamentos`, `POST /api/apadrinhamentos`, `GET /api/apadrinhamentos/PR-XXXXXXXX`.
 Os animais que um abrigo junta no painel continuam só no `localStorage` do browser.
 
+Aviso por e-mail: cada apadrinhamento novo envia um e-mail ao abrigo (na demo, um endereço do autor a fazer de abrigo),
+pelo Cloudflare Email Service (binding `AVISO`, remetente avisos@avisos.magalhaesraul.online). O envio corre depois de gravar:
+se falhar, o apadrinhamento fica gravado na mesma.
+
 Adopção simulada: no painel do abrigo, "Marcar adoptado" chama `POST /api/adopcoes`. O animal sai da lista
 (tabela `adopcoes`) e os apadrinhamentos dele passam para o animal com mais risco do mesmo abrigo
 (colunas `movido_de` e `movido_em`). O aviso ao padrinho é simulado: aparece no recibo e no painel, nada é enviado.
@@ -42,7 +46,7 @@ Adopção simulada: no painel do abrigo, "Marcar adoptado" chama `POST /api/adop
   e no máximo 3 tentativas abaixo de $3 numa hora. O IP fica guardado só como hash, e as linhas apagam-se ao fim de 24 horas.
 - Valor entre $1 e $500, número inteiro.
 - Abrigos só aparecem depois de aprovação manual: em `data/abrigos.json` só os que têm `"aprovado": true` contam,
-  no site e na API. O Abrigo Esperança está pendente, para mostrar a regra.
+  no site e na API. O Hope Lantern Shelter está pendente, para mostrar a regra.
 - Chaves só como secrets do Worker (`TURNSTILE_SECRET`, `IP_SAL`). A sitekey do Turnstile em `js/core.js` é pública por natureza.
 
 ## Publicar

@@ -9,6 +9,8 @@ waiting more than 100 days for adoption. Built for the Kaggle hackathon **PetFin
 - The risk model (LightGBM, ROC AUC 0.754 with 5 folds grouped by rescuer) runs **in the browser**, so inference costs nothing.
 - Hosting fits the Cloudflare free plan: 0 USD per month for 1,000 active users (see [costs and impact](notebooks/padrinho_rapido_custos_impacto.ipynb)).
 - All payments are **simulated**. No card is asked for and nothing is charged.
+- Each new sponsorship sends the shelter an e-mail (Cloudflare Email Service). In the demo it goes to one address standing in for the shelter.
+- The 5 demo shelters are invented, in Malaysian cities (Kuala Lumpur, Penang, Johor Bahru, Ipoh, Kota Kinabalu); a 6th (Kuching) stays pending to show manual approval.
 
 ## What is in this repository
 
@@ -17,9 +19,10 @@ waiting more than 100 days for adoption. Built for the Kaggle hackathon **PetFin
 | `notebooks/padrinho_rapido_semana1.ipynb` | Data exploration and 3 baselines (runs on Kaggle with the competition data) |
 | `notebooks/padrinho_rapido_semana2.ipynb` | LightGBM model, compared fold by fold with logistic regression |
 | `notebooks/padrinho_rapido_semana3.ipynb` | Calibration, error analysis, export to `model.js`, 200 invented test cases |
+| `notebooks/padrinho_rapido_final.ipynb` | Final notebook: everything above end to end, as attached to the Kaggle Writeup |
 | `notebooks/padrinho_rapido_custos_impacto.ipynb` | Monthly cost per 1,000 active users against expected fundraising, 3 scenarios |
-| `site/` | Static site and widget (HTML, CSS, JS), 48 invented animals and 5 invented shelters |
-| `site/scripts/worker.js` | Cloudflare Worker: API on D1, photos from R2, Turnstile, rate limits, weekly backup |
+| `site/` | Static site and widget (HTML, CSS, JS), 48 invented animals and 5 invented shelters in Malaysia |
+| `site/scripts/worker.js` | Cloudflare Worker: API on D1, photos from R2, Turnstile, rate limits, e-mail notice, weekly backup |
 | `site/scripts/gerar_perfis.py` | Generates the invented profiles (fixed seed) |
 | `db/schema.sql` | D1 tables |
 | `wrangler.jsonc` | Worker configuration |
@@ -53,6 +56,9 @@ npx wrangler secret put TURNSTILE_SECRET            # from a Turnstile widget fo
 npx wrangler secret put IP_SAL                      # any long random string
 npx wrangler deploy
 ```
+
+For the e-mail notice: turn on Cloudflare Email Sending for a domain you own, verify the shelter's address,
+put it in `wrangler.jsonc` (`send_email` and `AVISO_PARA`) and change the sender in `site/scripts/worker.js`.
 
 Then replace the Turnstile **site key** in `site/js/core.js` with the one from your widget.
 

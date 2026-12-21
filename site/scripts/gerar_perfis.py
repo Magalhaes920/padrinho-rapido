@@ -15,13 +15,13 @@ SEED = 2026
 N_ANIMALS = 48
 
 SHELTERS = [
-    {"id": "casa-dos-bigodes", "name": "Casa dos Bigodes", "city": "Luanda"},
-    {"id": "patas-da-ilha", "name": "Patas da Ilha", "city": "Luanda"},
-    {"id": "refugio-kalunga", "name": "Refúgio Kalunga", "city": "Benguela"},
-    {"id": "abrigo-sol-nascente", "name": "Abrigo Sol Nascente", "city": "Huambo"},
-    {"id": "cantinho-do-focinho", "name": "Cantinho do Focinho", "city": "Lubango"},
+    {"id": "whisker-house", "name": "Whisker House", "city": "Kuala Lumpur"},
+    {"id": "island-paws", "name": "Island Paws", "city": "Penang"},
+    {"id": "riverbend-refuge", "name": "Riverbend Refuge", "city": "Johor Bahru"},
+    {"id": "rising-sun-shelter", "name": "Rising Sun Shelter", "city": "Ipoh"},
+    {"id": "snout-corner", "name": "Snout Corner", "city": "Kota Kinabalu"},
 ]
-PENDENTES = [{"id": "abrigo-esperanca", "name": "Abrigo Esperança", "city": "Malanje", "aprovado": False}]
+PENDENTES = [{"id": "hope-lantern", "name": "Hope Lantern Shelter", "city": "Kuching", "aprovado": False}]
 
 DOG_NAMES = ["Bóbi", "Kiko", "Tobias", "Zuca", "Simba", "Rex", "Faísca", "Bolinha", "Tico", "Malanje",
              "Duque", "Pirata", "Nino", "Bento", "Caju", "Fubá", "Leão", "Trovão", "Kalu", "Chico",
@@ -138,7 +138,7 @@ def main(out_dir):
     out.mkdir(parents=True, exist_ok=True)
     (out / "animais.json").write_text(json.dumps(animals, ensure_ascii=False, indent=1), encoding="utf-8")
     # Semana 7: só os abrigos aprovados à mão ("aprovado": true) aparecem no site e na API.
-    # O Abrigo Esperança fica pendente, para mostrar a regra.
+    # O Hope Lantern Shelter fica pendente, para mostrar a regra.
     abrigos = [dict(x, aprovado=True) for x in SHELTERS] + PENDENTES
     (out / "abrigos.json").write_text(json.dumps(abrigos, ensure_ascii=False, indent=1), encoding="utf-8")
     dogs = sum(a["form"]["Type"] == 1 for a in animals)
