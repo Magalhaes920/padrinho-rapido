@@ -10,8 +10,11 @@
     { "name": "LIMITE_API", "namespace_id": "7101", "simple": { "limit": 60, "period": 60 } },
     { "name": "LIMITE_ESCRITA", "namespace_id": "7102", "simple": { "limit": 10, "period": 60 } }
   ],
-  "send_email": [{ "name": "AVISO", "destination_address": "REPLACE_WITH_SHELTER_EMAIL" }],
+  "send_email": [
+    { "name": "AVISO", "destination_address": "REPLACE_WITH_SHELTER_EMAIL" },
+    { "name": "HISTORICO" }
+  ],
   "vars": { "AVISO_PARA": "REPLACE_WITH_SHELTER_EMAIL" },
   "triggers": { "crons": ["0 3 * * 1"] }
-  // Secrets (never in code): npx wrangler secret put TURNSTILE_SECRET ; npx wrangler secret put IP_SAL
+  // Secrets (never in code): npx wrangler secret put TURNSTILE_SECRET ; npx wrangler secret put IP_SAL ; npx wrangler secret put HIST_SAL
 }

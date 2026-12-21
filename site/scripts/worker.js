@@ -6,6 +6,9 @@
 //              (tabela tentativas, IP guardado só como hash com o secret IP_SAL).
 //              Aviso por e-mail a cada apadrinhamento novo (binding AVISO, Cloudflare Email Service),
 //              enviado depois de gravar: um erro no envio não impede o apadrinhamento.
+//              Histórico sem conta: o browser guarda os recibos; com e-mail opcional, o padrinho recebe uma ligação
+//              privada (/#/historico/<chave>). O e-mail não é guardado: a chave é um HMAC do e-mail com o secret
+//              HIST_SAL e na D1 fica só o hash da chave (coluna padrinho). Envio pelo binding HISTORICO.
 // resto     -> ficheiros estáticos (binding ASSETS)
 const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 function json(data, status = 200) { return new Response(JSON.stringify(data), { status, headers: JSON_H }); }
@@ -90,6 +93,66 @@ async function tentativaOk(env, req, valor) {
 const FICHEIROS = ['index.html', 'widget.html', 'favicon.svg', 'model.js', 'README.md', 'LICENSE.txt', 'CREDITOS-FOTOS.md',
   'css/styles.css', 'data/animais.json', 'data/abrigos.json', 'js/app.js', 'js/core.js', 'js/widget.js', 'js/demo-model.js'];
 
+// ---------- Histórico privado por e-mail ----------
+const MAX_EMAIL_DIA = 3, MAX_EMAILS_TOTAL_DIA = 100;
+function emailValido(e) { return typeof e === 'string' && e.length <= 254 && /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(e); }
+function b64url(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function hmac(env, texto) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.HIST_SAL), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return crypto.subtle.sign('HMAC', k, new TextEncoder().encode(texto));
+}
+// A chave da ligação só vai no e-mail. Na D1 fica o SHA-256 da chave.
+async function chaveDe(env, email) { return b64url(await hmac(env, 'historico|' + email)); }
+async function hashChave(chave) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chave));
+  return Array.from(new Uint8Array(b).slice(0, 16), (x) => x.toString(16).padStart(2, '0')).join('');
+}
+// No máximo 3 e-mails por endereço e 100 no total em 24 horas (contra quem escreve o e-mail de outra pessoa).
+async function podeEnviar(env, email) {
+  const eh = Array.from(new Uint8Array(await hmac(env, 'limite|' + email)).slice(0, 16), (x) => x.toString(16).padStart(2, '0')).join('');
+  const agora = Date.now(), desde = new Date(agora - 24 * 3600e3).toISOString();
+  const c = await env.DB.prepare('SELECT SUM(email_hash = ?) AS meu, COUNT(*) AS total FROM envios_email WHERE criado_em >= ?').bind(eh, desde).first();
+  if ((c.meu || 0) >= MAX_EMAIL_DIA || (c.total || 0) >= MAX_EMAILS_TOTAL_DIA) return false;
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO envios_email (email_hash, criado_em) VALUES (?, ?)').bind(eh, new Date(agora).toISOString()),
+    env.DB.prepare('DELETE FROM envios_email WHERE criado_em < ?').bind(desde),
+  ]);
+  return true;
+}
+const TXT_HIST = {
+  pt: (r, url) => ({
+    subject: 'O teu histórico no Padrinho Rápido',
+    text: ['Obrigado por apadrinhares ' + r.animalNome + ' ($' + r.amount + ' por mês). Recibo: ' + r.id + '.', '',
+      'Esta é a tua ligação privada para veres todos os teus apadrinhamentos, em qualquer telemóvel ou computador:', url, '',
+      'Não partilhes esta ligação: quem a tiver vê o teu histórico. Recebes sempre a mesma ligação quando usares este e-mail.',
+      'Não guardamos o teu endereço de e-mail.', '',
+      'Pagamento simulado: este é um protótipo de demonstração e nenhum dinheiro foi cobrado.',
+      'Se não foste tu, ignora esta mensagem.'].join('\n'),
+  }),
+  en: (r, url) => ({
+    subject: 'Your Padrinho Rápido history',
+    text: ['Thank you for sponsoring ' + r.animalNome + ' ($' + r.amount + ' a month). Receipt: ' + r.id + '.', '',
+      'This is your private link to see all your sponsorships, on any phone or computer:', url, '',
+      'Do not share this link: anyone who has it can see your history. You always get the same link when you use this email.',
+      'We do not store your email address.', '',
+      'Simulated payment: this is a demo prototype and no money was charged.',
+      'If this was not you, ignore this message.'].join('\n'),
+  }),
+};
+// Devolve 'enviado', 'nao_verificado' (plano grátis da Cloudflare só envia para endereços verificados), 'limite' ou 'erro'.
+async function enviaHistorico(env, req, reg, email, chave, lang) {
+  if (!env.HISTORICO) return 'erro';
+  if (!(await podeEnviar(env, email))) return 'limite';
+  const m = (TXT_HIST[lang] || TXT_HIST.pt)(reg, new URL(req.url).origin + '/#/historico/' + chave);
+  try {
+    await env.HISTORICO.send({ from: { email: 'avisos@avisos.magalhaesraul.online', name: 'Padrinho Rápido' }, to: email, subject: m.subject, text: m.text });
+    return 'enviado';
+  } catch (e) {
+    console.error('e-mail do histórico falhou', e && e.code, e && e.message);
+    return e && (e.code === 'E_RECIPIENT_PLAN_RESTRICTED' || /verified destination/i.test(e.message || '')) ? 'nao_verificado' : 'erro';
+  }
+}
+
 const COLUNAS = 'id, animal_id AS animalId, abrigo_id AS abrigoId, animal_nome AS animalNome, valor AS amount, nome AS name, criado_em AS at, movido_de AS movedFrom, movido_em AS movedAt';
 
 // Aviso por e-mail ao abrigo (na demo, um endereço do autor a fazer de abrigo). O destino fica fixo no binding.
@@ -158,12 +221,18 @@ async function api(req, env, path, ctx) {
       } else {
         return erro('Animal desconhecido.', 400);
       }
+      // E-mail opcional para a ligação privada do histórico. Não é guardado.
+      const email = String(d.email == null ? '' : d.email).trim().toLowerCase();
+      if (email && !emailValido(email)) return erro('O e-mail não parece válido.', 400);
+      const chave = email && env.HIST_SAL ? await chaveDe(env, email) : '';
       const reg = { id: novoId(), animalId, abrigoId, animalNome, amount: valor, name: limpa(d.name, 40), at: new Date().toISOString() };
-      await env.DB.prepare('INSERT INTO apadrinhamentos (id, animal_id, abrigo_id, animal_nome, valor, nome, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .bind(reg.id, reg.animalId, reg.abrigoId, reg.animalNome, reg.amount, reg.name, reg.at).run();
+      await env.DB.prepare('INSERT INTO apadrinhamentos (id, animal_id, abrigo_id, animal_nome, valor, nome, criado_em, padrinho) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(reg.id, reg.animalId, reg.abrigoId, reg.animalNome, reg.amount, reg.name, reg.at, chave ? await hashChave(chave) : null).run();
       const envio = enviaAviso(env, req, reg).catch((e) => console.error('aviso por e-mail falhou', e && e.message));
       if (ctx) ctx.waitUntil(envio);
-      return json(reg, 201);
+      const res = { ...reg };
+      if (email) res.email = chave ? await enviaHistorico(env, req, reg, email, chave, d.lang === 'en' ? 'en' : 'pt') : 'erro';
+      return json(res, 201);
     }
     return erro('Método não permitido.', 405);
   }
@@ -194,6 +263,20 @@ async function api(req, env, path, ctx) {
       .bind(destino.id, destino.nome, animal.nome, agora, animal.id));
     await env.DB.batch(passos);
     return json({ adoptado: animal.id, movidos: n, destino: destino && { id: destino.id, nome: destino.nome } }, 201);
+  }
+  // Histórico privado: a chave vem num cabeçalho (não fica no endereço nem nos registos de acesso).
+  if (path === '/api/historico' && req.method === 'GET') {
+    const chave = req.headers.get('x-chave') || '';
+    if (!/^[A-Za-z0-9_-]{43}$/.test(chave)) return erro('Ligação inválida.', 400);
+    const r = await env.DB.prepare(`SELECT ${COLUNAS} FROM apadrinhamentos WHERE padrinho = ? ORDER BY criado_em DESC LIMIT 200`).bind(await hashChave(chave)).all();
+    return json({ itens: r.results });
+  }
+  // Vários recibos de uma vez (histórico guardado no browser). No máximo 100 números.
+  if (path === '/api/recibos' && req.method === 'GET') {
+    const ids = (new URL(req.url).searchParams.get('ids') || '').split(',').filter((x) => /^PR-[A-Z0-9]{6,8}$/.test(x)).slice(0, 100);
+    if (!ids.length) return json({ itens: [] });
+    const r = await env.DB.prepare(`SELECT ${COLUNAS} FROM apadrinhamentos WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
+    return json({ itens: r.results });
   }
   const m = path.match(/^\/api\/apadrinhamentos\/(PR-[A-Z0-9]{6,8})$/);
   if (m && req.method === 'GET') {
