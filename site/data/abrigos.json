@@ -1,0 +1,38 @@
+[
+ {
+  "id": "casa-dos-bigodes",
+  "name": "Casa dos Bigodes",
+  "city": "Luanda",
+  "aprovado": true
+ },
+ {
+  "id": "patas-da-ilha",
+  "name": "Patas da Ilha",
+  "city": "Luanda",
+  "aprovado": true
+ },
+ {
+  "id": "refugio-kalunga",
+  "name": "Refúgio Kalunga",
+  "city": "Benguela",
+  "aprovado": true
+ },
+ {
+  "id": "abrigo-sol-nascente",
+  "name": "Abrigo Sol Nascente",
+  "city": "Huambo",
+  "aprovado": true
+ },
+ {
+  "id": "cantinho-do-focinho",
+  "name": "Cantinho do Focinho",
+  "city": "Lubango",
+  "aprovado": true
+ },
+ {
+  "id": "abrigo-esperanca",
+  "name": "Abrigo Esperança",
+  "city": "Malanje",
+  "aprovado": false
+ }
+]

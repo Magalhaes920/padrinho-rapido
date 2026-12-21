@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padrinho Rápido</title>
+<meta name="description" content="Apadrinha os animais de abrigo com mais risco de ficarem esquecidos. Protótipo com dados inventados e pagamentos simulados.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#view" id="skipLink">Saltar para o conteúdo</a>
+<div class="banner" id="banner" role="note">Protótipo de demonstração: os perfis e os abrigos são inventados, as fotos são ilustrativas (Unsplash) e nenhum pagamento é real.</div>
+<header class="top"><div class="wrap top-row">
+  <a class="brand" href="#/" aria-label="Padrinho Rápido, início">
+    <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect width="48" height="48" rx="4" fill="#0F5F73"/><path d="M24 37c-6 0-10-3.4-10-7.2 0-3.6 4.4-6.8 10-6.8s10 3.2 10 6.8C34 33.6 30 37 24 37z" fill="#fff"/><circle cx="14.5" cy="17.5" r="3.6" fill="#fff"/><circle cx="21" cy="12.5" r="3.6" fill="#fff"/><circle cx="27" cy="12.5" r="3.6" fill="#fff"/><circle cx="33.5" cy="17.5" r="3.6" fill="#fff"/></svg>
+    <strong>Padrinho Rápido</strong>
+  </a>
+  <nav class="main" aria-label="Menu">
+    <a href="#/animais" data-nav="navAnimals">Animais</a>
+    <a href="#/abrigo" data-nav="navShelter">Para abrigos</a>
+    <a href="#/sobre" data-nav="navAbout">Como funciona</a>
+  </nav>
+  <div class="top-actions">
+    <button class="lang" id="langBtn" type="button" aria-label="Language / Língua">EN</button>
+    <a class="btn btn-cta btn-sm" href="#/animais" id="navSponsor">Apadrinhar</a>
+  </div>
+</div></header>
+<main class="wrap" id="view" tabindex="-1"><p class="muted">A carregar…</p></main>
+<footer class="foot"><div class="wrap"><span id="footer"></span> · <a href="LICENSE.txt">LICENSE</a> · <a href="CREDITOS-FOTOS.md">Fotos</a></div></footer>
+<noscript><p class="wrap">Este protótipo precisa de JavaScript. / This prototype needs JavaScript.</p></noscript>
+<script src="js/demo-model.js"></script>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

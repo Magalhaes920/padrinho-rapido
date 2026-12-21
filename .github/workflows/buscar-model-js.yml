@@ -1,0 +1,26 @@
+# Copies the published model.js (the trained LightGBM exported to plain JavaScript) into site/.
+# model.js holds only tree thresholds and leaf values: no rows, IDs or photos from the competition data.
+name: Buscar model.js do site
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          curl -fsSL https://padrinho-rapido.projectos-pessoais.workers.dev/model.js -o site/model.js
+          size=$(wc -c < site/model.js)
+          echo "size: $size bytes"
+          test "$size" -gt 100000
+          grep -q "predict" site/model.js
+          if grep -Eiq "PetID|RescuerID|AdoptionSpeed" site/model.js; then echo "unexpected competition field names"; exit 1; fi
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/model.js
+          git diff --cached --quiet || git commit -m "Add model.js from the published site"
+          git push

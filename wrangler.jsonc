@@ -1,0 +1,15 @@
+// Cloudflare Workers config for Padrinho Rápido. Replace database_id with your own D1 id.
+{
+  "name": "padrinho-rapido",
+  "main": "site/scripts/worker.js",
+  "compatibility_date": "2026-12-16",
+  "assets": { "directory": "site", "binding": "ASSETS" },
+  "d1_databases": [{ "binding": "DB", "database_name": "padrinho-rapido-db", "database_id": "REPLACE_WITH_YOUR_D1_ID" }],
+  "r2_buckets": [{ "binding": "FOTOS", "bucket_name": "padrinho-rapido-fotos" }],
+  "ratelimits": [
+    { "name": "LIMITE_API", "namespace_id": "7101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LIMITE_ESCRITA", "namespace_id": "7102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "triggers": { "crons": ["0 3 * * 1"] }
+  // Secrets (never in code): npx wrangler secret put TURNSTILE_SECRET ; npx wrangler secret put IP_SAL
+}

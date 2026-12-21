@@ -1,0 +1,11 @@
+# Competition data must never be committed (PetFinder.my data is non-commercial and may not be redistributed).
+*.csv
+train/
+test/
+*_images/
+*_metadata/
+*_sentiment/
+.wrangler/
+node_modules/
+.dev.vars
+.DS_Store
