@@ -1,38 +1,38 @@
 [
  {
-  "id": "casa-dos-bigodes",
-  "name": "Casa dos Bigodes",
-  "city": "Luanda",
+  "id": "whisker-house",
+  "name": "Whisker House",
+  "city": "Kuala Lumpur",
   "aprovado": true
  },
  {
-  "id": "patas-da-ilha",
-  "name": "Patas da Ilha",
-  "city": "Luanda",
+  "id": "island-paws",
+  "name": "Island Paws",
+  "city": "Penang",
   "aprovado": true
  },
  {
-  "id": "refugio-kalunga",
-  "name": "Refúgio Kalunga",
-  "city": "Benguela",
+  "id": "riverbend-refuge",
+  "name": "Riverbend Refuge",
+  "city": "Johor Bahru",
   "aprovado": true
  },
  {
-  "id": "abrigo-sol-nascente",
-  "name": "Abrigo Sol Nascente",
-  "city": "Huambo",
+  "id": "rising-sun-shelter",
+  "name": "Rising Sun Shelter",
+  "city": "Ipoh",
   "aprovado": true
  },
  {
-  "id": "cantinho-do-focinho",
-  "name": "Cantinho do Focinho",
-  "city": "Lubango",
+  "id": "snout-corner",
+  "name": "Snout Corner",
+  "city": "Kota Kinabalu",
   "aprovado": true
  },
  {
-  "id": "abrigo-esperanca",
-  "name": "Abrigo Esperança",
-  "city": "Malanje",
+  "id": "hope-lantern",
+  "name": "Hope Lantern Shelter",
+  "city": "Kuching",
   "aprovado": false
  }
 ]
